@@ -10,19 +10,20 @@
       "info.status": "status", "info.location": "location", "info.projects": "projects",
       "info.posts": "posts", "info.time": "local time",
       "grep.ph": "search projects…", "grep.none": "no matches.",
-      "entries": (n) => `${n} entries`, "all": "*all", "featured": "FEATURED", "source": "[source ↗]",
+      "entries": (n) => `${n} entries`, "all": "all", "featured": "FEATURED", "source": "[source ↗]", "live": "[live ↗] ",
       "reader.close": "close ×", "foot.hint": "try typing help in the terminal",
       "boot": ["mounting /home/alen", "loading models: arsen, ocarm", "connecting to github.com/AlenGevorgyan"],
       "boot.ready": "ready. type 'help' for commands, or try: cd projects",
       "help": [
         ["ls [dir]", "list files"], ["cd <dir>", "change folder (cd projects, cd ..)"],
-        ["cat <file>", "print a file (cat README.txt)"], ["./open.sh", "inside a project: open it on GitHub"],
+        ["cat <file>", "print a file (cat README.txt)"], ["./open.sh", "inside a project: open it"],
         ["pwd", "current folder"], ["tree", "show all folders"],
         ["whoami", "who I am"], ["about", "short bio"], ["projects", "list projects"],
         ["log", "achievements and experience"], ["blog", "latest posts"], ["contact", "links"],
-        ["lang en|hy", "switch language"], ["clear", "clear the screen"],
+        ["lang en|hy", "switch language"], ["globe", "spin the globe"], ["clear", "clear the screen"],
       ],
       "fs.runhint": "run ./open.sh to open this project.",
+      "globe": "spinning the planet…",
       "fs.opening": (name, url) => `opening ${name} → ${url}`,
       "fs.nofile": (cmd, p) => `${cmd}: ${p}: no such file or directory`,
       "fs.notdir": (p) => `cd: ${p}: not a directory`,
@@ -38,19 +39,20 @@
       "info.status": "կարգավիճակ", "info.location": "վայր", "info.projects": "նախագծեր",
       "info.posts": "գրառումներ", "info.time": "տեղական ժամ",
       "grep.ph": "որոնել նախագծեր…", "grep.none": "համընկնում չկա։",
-      "entries": (n) => `${n} գրառում`, "all": "*բոլորը", "featured": "ԸՆՏՐՎԱԾ", "source": "[կոդ ↗]",
+      "entries": (n) => `${n} գրառում`, "all": "բոլորը", "featured": "ԸՆՏՐՎԱԾ", "source": "[կոդ ↗]", "live": "[դեմո ↗] ",
       "reader.close": "փակել ×", "foot.hint": "տերմինալում գրիր help",
       "boot": ["միացնում ենք /home/alen", "բեռնում ենք մոդելները՝ arsen, ocarm", "կապ github.com/AlenGevorgyan-ի հետ"],
       "boot.ready": "պատրաստ է։ գրիր 'help' կամ փորձիր՝ cd projects",
       "help": [
         ["ls [dir]", "ֆայլերի ցանկ"], ["cd <dir>", "փոխել պանակը (cd projects, cd ..)"],
-        ["cat <file>", "ցույց տալ ֆայլը (cat README.txt)"], ["./open.sh", "նախագծի ներսում՝ բացել GitHub-ում"],
+        ["cat <file>", "ցույց տալ ֆայլը (cat README.txt)"], ["./open.sh", "նախագծի ներսում՝ բացել այն"],
         ["pwd", "ընթացիկ պանակը"], ["tree", "բոլոր պանակները"],
         ["whoami", "ով եմ ես"], ["about", "կարճ կենսագրություն"], ["projects", "նախագծերի ցանկ"],
         ["log", "նվաճումներ և փորձ"], ["blog", "վերջին գրառումները"], ["contact", "հղումներ"],
-        ["lang en|hy", "փոխել լեզուն"], ["clear", "մաքրել էկրանը"],
+        ["lang en|hy", "փոխել լեզուն"], ["globe", "պտտել գլոբուսը"], ["clear", "մաքրել էկրանը"],
       ],
       "fs.runhint": "գործարկիր ./open.sh՝ նախագիծը բացելու համար։",
+      "globe": "պտտում ենք մոլորակը…",
       "fs.opening": (name, url) => `բացում ենք ${name} → ${url}`,
       "fs.nofile": (cmd, p) => `${cmd}: ${p}: նման ֆայլ կամ պանակ չկա`,
       "fs.notdir": (p) => `cd: ${p}: պանակ չէ`,
@@ -83,7 +85,7 @@
     return n;
   };
 
-  let activeTag = "all";
+  let activeCat = "all";
 
   function renderStatic() {
     document.documentElement.lang = lang === "hy" ? "hy" : "en";
@@ -114,37 +116,112 @@
     renderProjects();
   }
 
+  const catLabel = (id) => L((S.categories.find((c) => c.id === id) || {}).label) || id;
+  const inCat = (p, id) => id === "all" || p.cats.includes(id);
+
   function renderFilters() {
-    const tags = [...new Set(S.projects.flatMap((p) => p.tags))].sort();
-    const mk = (tag, label) => {
-      const b = el("button", { type: "button", text: label });
-      b.classList.toggle("on", tag === activeTag);
-      b.addEventListener("click", () => { activeTag = tag; renderFilters(); renderProjects(); });
+    const mk = (id, label, n) => {
+      const b = el("button", { type: "button", role: "tab", "aria-selected": String(id === activeCat) },
+        el("span", { class: "cat-name", text: label }), el("span", { class: "cat-n", text: String(n) }));
+      b.classList.toggle("on", id === activeCat);
+      b.addEventListener("click", () => { activeCat = id; renderFilters(); renderProjects(); });
       return b;
     };
-    $("#filters").replaceChildren(mk("all", t("all")), ...tags.map((tg) => mk(tg, `#${tg}`)));
+    $("#cats").replaceChildren(
+      mk("all", t("all"), S.projects.length),
+      ...S.categories.map((c) => mk(c.id, L(c.label), S.projects.filter((p) => inCat(p, c.id)).length)));
+  }
+
+  function card(p) {
+    const title = el("span", { class: "scramble", text: p.title });
+    const h = el("h3", {}, el("span", { class: "dir", text: "./" }), title);
+    if (p.featured) h.append(el("span", { class: "badge", text: t("featured") }));
+    const foot = el("div", { class: "card-foot" });
+    if (p.live) foot.append(el("a", { href: p.live, target: "_blank", rel: "noopener", text: t("live") }));
+    if (p.source) foot.append(el("a", { href: p.source, target: "_blank", rel: "noopener", text: t("source") }));
+    const c = el("article", { class: `win card reveal${p.featured ? " featured" : ""}` },
+      h,
+      el("div", { class: "card-cats" }, ...p.cats.map((id) => el("span", { class: `cat cat-${id}`, text: catLabel(id) }))),
+      el("p", { text: L(p.desc) }),
+      el("div", { class: "tags" }, ...p.tags.map((tg) => el("span", { text: `#${tg}` }))),
+      foot);
+    c.addEventListener("pointerenter", () => scramble(title));
+    return c;
   }
 
   function renderProjects() {
     const q = $("#grep").value.trim().toLowerCase();
     const list = S.projects.filter((p) => {
-      if (activeTag !== "all" && !p.tags.includes(activeTag)) return false;
+      if (!inCat(p, activeCat)) return false;
       if (!q) return true;
-      return [p.title, p.desc.en, p.desc.hy, ...p.tags].join(" ").toLowerCase().includes(q);
+      return [p.title, p.desc.en, p.desc.hy, ...p.tags, ...p.cats.map(catLabel)].join(" ").toLowerCase().includes(q);
     });
-    $("#project-grid").replaceChildren(...list.map((p) => {
-      const h = el("h3", {}, el("span", { class: "dir", text: "./" }), p.title);
-      if (p.featured) h.append(el("span", { class: "badge", text: t("featured") }));
-      const foot = el("div", { class: "card-foot" });
-      if (p.live) foot.append(el("a", { href: p.live, target: "_blank", rel: "noopener", text: "[live ↗] " }));
-      if (p.source) foot.append(el("a", { href: p.source, target: "_blank", rel: "noopener", text: t("source") }));
-      return el("article", { class: `win card${p.featured ? " featured" : ""}` },
-        h, el("p", { text: L(p.desc) }),
-        el("div", { class: "tags" }, ...p.tags.map((tg) => el("span", { text: `#${tg}` }))),
-        foot);
-    }));
+    // "all" shows one group per category (by each project's first category);
+    // a single category shows one flat grid.
+    const groups = activeCat === "all"
+      ? S.categories.map((c) => [c.id, list.filter((p) => p.cats[0] === c.id)]).filter(([, ps]) => ps.length)
+      : [[activeCat, list]];
+    $("#project-groups").replaceChildren(...groups.filter(([, ps]) => ps.length).map(([id, ps]) =>
+      el("div", { class: "group" },
+        el("h3", { class: "group-head" },
+          el("span", { class: "path", text: `./${id}/` }), " ",
+          el("span", { text: catLabel(id) }), " ",
+          el("span", { class: "muted", text: `(${ps.length})` })),
+        el("div", { class: "grid" }, ...ps.map(card)))));
     $("#entries").textContent = t("entries")(list.length);
     $("#no-match").hidden = list.length > 0;
+    observeReveals();
+  }
+
+  // ---------------------------------------------------------------- effects
+  const GLYPHS = "!<>-_\/[]{}=+*^?#@%&$01";
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Decode a label through random glyphs, like a terminal resolving it.
+  function scramble(node) {
+    if (reduceMotion || node.dataset.busy) return;
+    const final = node.dataset.text || node.textContent;
+    node.dataset.text = final;
+    node.dataset.busy = "1";
+    let frame = 0;
+    const total = 14;
+    const id = setInterval(() => {
+      const done = Math.floor((frame / total) * final.length);
+      node.textContent = [...final].map((c, i) => (i < done || c === " " ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join("");
+      if (++frame > total) { clearInterval(id); node.textContent = final; delete node.dataset.busy; }
+    }, 32);
+  }
+
+  // Fade cards in as they scroll into view; type section commands once.
+  const revealer = "IntersectionObserver" in window && !reduceMotion
+    ? new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("in");
+        if (e.target.hasAttribute("data-type")) typeOut(e.target);
+        revealer.unobserve(e.target);
+      });
+    }, { rootMargin: "0px 0px -10% 0px" })
+    : null;
+
+  function observeReveals() {
+    document.querySelectorAll(".reveal:not(.in), [data-type]:not(.typed)").forEach((n) => {
+      if (revealer) revealer.observe(n);
+      else n.classList.add("in", "typed");
+    });
+  }
+
+  function typeOut(h) {
+    const cmdNode = [...h.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!cmdNode) return;
+    const full = cmdNode.textContent;
+    h.classList.add("typed", "typing");
+    let i = 0;
+    cmdNode.textContent = "";
+    const id = setInterval(() => {
+      cmdNode.textContent = full.slice(0, ++i);
+      if (i >= full.length) { clearInterval(id); h.classList.remove("typing"); }
+    }, 28);
   }
 
   $("#grep").addEventListener("input", renderProjects);
@@ -175,7 +252,7 @@
     body.scrollTop = body.scrollHeight;
   };
 
-  // ---- virtual file system: ~/about.txt, ~/projects/<id>/{README.txt,open.sh}, ~/log, ~/blog
+  // ---- virtual file system: ~/about.txt, ~/projects/<category>/<id>/{README.txt,open.sh}, ~/log, ~/blog
   let cwd = [];
   const pathStr = (parts) => "~" + parts.map((p) => "/" + p).join("");
   const promptStr = () => `alen@earth:${pathStr(cwd)}$`;
@@ -186,13 +263,17 @@
   const exec = (url, label) => ({ type: "exec", url, label });
 
   function buildFS() {
-    const projects = {};
+    const projects = {};   // ~/projects/<category>/<project>/
     for (const p of S.projects) {
       const lines = [p.title, "=".repeat(p.title.length), "", L(p.desc), "", `tags:   ${p.tags.map((x) => "#" + x).join(" ")}`];
       if (p.source) lines.push(`source: ${p.source}`);
       if (p.live) lines.push(`live:   ${p.live}`);
       lines.push("", t("fs.runhint"));
-      projects[p.id] = dir({ "README.txt": file(lines), "open.sh": exec(p.live || p.source, p.title) });
+      const node = dir({ "README.txt": file(lines), "open.sh": exec(p.live || p.source, p.title) });
+      for (const c of p.cats) {
+        projects[c] = projects[c] || dir({});
+        projects[c].children[p.id] = node;
+      }
     }
     const posts = {};
     for (const p of S.posts) posts[`${p.id}.md`] = file([`# ${L(p.title)}`, p.date, "", ...L(p.body)]);
@@ -288,7 +369,10 @@
     },
     about() { L(S.about).forEach((p) => print(p)); },
     projects() {
-      S.projects.forEach((p) => print(`  ./${p.title.padEnd(24)} ${p.tags.map((x) => "#" + x).join(" ")}`));
+      S.categories.forEach((c) => {
+        const ids = S.projects.filter((p) => p.cats.includes(c.id)).map((p) => p.id);
+        if (ids.length) print(`  ${(c.id + "/").padEnd(10)} ${ids.join("  ")}`);
+      });
       print(t("open")("~/projects"), "sys"); goTo("projects");
     },
     log() {
@@ -306,6 +390,7 @@
     },
     clear() { out.replaceChildren(); },
     sudo() { print(t("sudo"), "err"); },
+    globe() { window.globe?.spin(); print(t("globe"), "sys"); },
   };
 
   function run(line) {
@@ -421,11 +506,11 @@
   const spy = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
       if (!en.isIntersecting) return;
-      const id = en.target.id === "about" ? "home" : en.target.id;
+      const id = en.target.id === "about" || en.target.id === "shell" ? "home" : en.target.id;
       navLinks.forEach((a) => a.classList.toggle("active", a.dataset.nav === id));
     });
   }, { rootMargin: "-45% 0px -50% 0px" });
-  ["home", "about", "projects", "log", "blog"].forEach((id) => spy.observe(document.getElementById(id)));
+  ["home", "shell", "about", "projects", "log", "blog"].forEach((id) => spy.observe(document.getElementById(id)));
 
   renderStatic();
   route();

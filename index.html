@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Alen Gevorgyan // AI & Software</title>
-  <meta name="description" content="Alen Gevorgyan: high-school student in Yerevan building AI tools for Armenian Sign Language and handwritten Armenian OCR.">
+  <meta name="description" content="Alen Gevorgyan: high-school student building AI tools for Armenian Sign Language and handwritten Armenian OCR.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Armenian:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
+  <canvas id="globe" aria-hidden="true"></canvas>
   <header class="topbar">
     <a class="brand" href="#home"><span class="u">alen</span>@<span class="h">earth</span>:~$<span class="cursor"></span></a>
     <nav class="nav">
@@ -30,6 +31,24 @@
 
   <main>
     <section id="home" class="hero">
+      <div class="intro">
+        <p class="kicker">alen@earth:~$ whoami</p>
+        <h1 class="name" data-c="name"></h1>
+        <p class="role">&gt; <span data-c="role"></span></p>
+        <p class="tagline" data-c="tagline"></p>
+        <dl class="kv">
+          <div><dt data-i18n="info.status">status</dt><dd><span class="dot"></span><span data-c="status"></span></dd></div>
+          <div><dt data-i18n="info.location">location</dt><dd data-c="location"></dd></div>
+          <div><dt data-i18n="info.projects">projects</dt><dd id="count-projects"></dd></div>
+          <div><dt data-i18n="info.posts">posts</dt><dd id="count-posts"></dd></div>
+          <div><dt data-i18n="info.time">local time</dt><dd class="mono" id="local-time"></dd></div>
+        </dl>
+        <div class="links" id="links"></div>
+      </div>
+      <div class="globe-space" aria-hidden="true"></div>
+    </section>
+
+    <section class="block shell" id="shell">
       <div class="win term">
         <div class="win-bar">
           <span class="lights"><i></i><i></i><i></i></span>
@@ -44,54 +63,34 @@
           </form>
         </div>
       </div>
-
-      <aside class="win info">
-        <div class="win-bar">
-          <span class="lights"><i></i><i></i><i></i></span>
-          <span class="win-title">sys.info</span>
-        </div>
-        <div class="info-body">
-          <h1 class="name" data-c="name"></h1>
-          <p class="role">&gt; <span data-c="role"></span></p>
-          <p class="tagline" data-c="tagline"></p>
-          <dl class="kv">
-            <div><dt data-i18n="info.status">status</dt><dd><span class="dot"></span><span data-c="status"></span></dd></div>
-            <div><dt data-i18n="info.location">location</dt><dd data-c="location"></dd></div>
-            <div><dt data-i18n="info.projects">projects</dt><dd id="count-projects"></dd></div>
-            <div><dt data-i18n="info.posts">posts</dt><dd id="count-posts"></dd></div>
-            <div><dt data-i18n="info.time">local time</dt><dd class="mono" id="local-time"></dd></div>
-          </dl>
-          <div class="links" id="links"></div>
-        </div>
-      </aside>
     </section>
 
     <section class="block" id="about">
-      <h2 class="cmd"><span class="path">~</span> $ cat about.txt</h2>
+      <h2 class="cmd" data-type><span class="path">~</span> $ cat about.txt</h2>
       <div class="win pad about" id="about-text"></div>
     </section>
 
     <section class="block" id="projects">
       <div class="block-head">
-        <h2 class="cmd"><span class="path">~/projects</span> $ ls -la</h2>
+        <h2 class="cmd" data-type><span class="path">~/projects</span> $ ls -la</h2>
         <span class="muted" id="entries"></span>
       </div>
-      <div class="filters" id="filters"></div>
+      <div class="cats" id="cats" role="tablist" aria-label="Project categories"></div>
       <label class="grep">
         <span>grep</span>
         <input id="grep" type="search" data-i18n-ph="grep.ph" placeholder="search projects…">
       </label>
-      <div class="grid" id="project-grid"></div>
+      <div id="project-groups"></div>
       <p class="muted empty" id="no-match" hidden data-i18n="grep.none">no matches.</p>
     </section>
 
     <section class="block" id="log">
-      <h2 class="cmd"><span class="path">~/log</span> $ cat achievements.log</h2>
+      <h2 class="cmd" data-type><span class="path">~/log</span> $ cat achievements.log</h2>
       <ol class="win pad logfile" id="logfile"></ol>
     </section>
 
     <section class="block" id="blog">
-      <h2 class="cmd"><span class="path">~/blog</span> $ ls posts/</h2>
+      <h2 class="cmd" data-type><span class="path">~/blog</span> $ ls posts/</h2>
       <div class="posts" id="post-list"></div>
     </section>
   </main>
@@ -116,7 +115,9 @@
     <span class="muted">built with plain HTML, CSS & JS · <span data-i18n="foot.hint">try typing help in the terminal</span></span>
   </footer>
 
-  <script src="content.js?v=2"></script>
-  <script src="main.js?v=2"></script>
+  <script src="content.js?v=3"></script>
+  <script src="land.js?v=3"></script>
+  <script src="main.js?v=3"></script>
+  <script src="globe.js?v=3"></script>
 </body>
 </html>

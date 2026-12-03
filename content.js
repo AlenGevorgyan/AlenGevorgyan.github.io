@@ -34,11 +34,35 @@ window.SITE = {
     ],
   },
 
+  // Project categories, in display order. A project's first category decides
+  // which group it is shown in; the others make it show up in those tabs too.
+  categories: [
+    { id: "research", label: { en: "Research", hy: "Հետազոտություն" } },
+    { id: "ml", label: { en: "Machine Learning", hy: "Մեքենայական ուսուցում" } },
+    { id: "cv", label: { en: "Computer Vision", hy: "Համակարգչային տեսողություն" } },
+    { id: "web", label: { en: "Web", hy: "Վեբ" } },
+    { id: "mobile", label: { en: "Mobile", hy: "Մոբայլ" } },
+    { id: "games", label: { en: "Games", hy: "Խաղեր" } },
+  ],
+
   projects: [
+    {
+      id: "breaking-scaling-laws",
+      title: "breaking-scaling-laws-modularity",
+      featured: true,
+      cats: ["research", "ml"],
+      desc: {
+        en: "Modular neural networks on Compositional CIFAR-10, inspired by Boopathy et al. (ICLR 2025). A data-driven module initialization lets each module find its own image slot. In a first single run (k = 3) it reached 39.4% test accuracy vs 33.3% for random init.",
+        hy: "Մոդուլային նեյրոնային ցանցեր Compositional CIFAR-10-ի վրա՝ ոգեշնչված Boopathy et al. (ICLR 2025) աշխատանքից։ Տվյալներից ստացված սկզբնարժեքավորումը թույլ է տալիս յուրաքանչյուր մոդուլի գտնել իր նկարը։ Առաջին միակ փորձում (k = 3)՝ 39.4% թեստային ճշգրտություն՝ պատահական սկզբնարժեքավորման 33.3%-ի դիմաց։",
+      },
+      tags: ["pytorch", "numpy", "jupyter"],
+      source: "https://github.com/AlenGevorgyan/breaking-scaling-laws-modularity",
+    },
     {
       id: "arsen-ai",
       title: "ArSen_AI",
       featured: true,
+      cats: ["cv", "ml"],
       desc: {
         en: "Real-time translator from Armenian Sign Language to text. Webcam, MediaPipe hand landmarks and an LSTM network. Runs on a CPU. 25 single words for now.",
         hy: "Հայերեն ժեստերի լեզվից տեքստի իրական ժամանակի թարգմանիչ։ Վեբ-տեսախցիկ, MediaPipe ձեռքի կետեր և LSTM ցանց։ Աշխատում է CPU-ով։ Առայժմ՝ 25 առանձին բառ։",
@@ -50,6 +74,7 @@ window.SITE = {
       id: "ocarm",
       title: "OCArm",
       featured: true,
+      cats: ["cv", "ml", "web"],
       desc: {
         en: "OCR for handwritten Armenian. Photo in, text or file out (TXT, PDF, CSV, Excel). Fine-tuned on handwriting my friends and I collected. FastAPI back end and a web app.",
         hy: "Ձեռագիր հայերենի OCR։ Լուսանկարից ստանում ես տեքստ կամ ֆայլ (TXT, PDF, CSV, Excel)։ Fine-tune է արված իմ և ընկերներիս հավաքած ձեռագրերով։ FastAPI և վեբ հավելված։",
@@ -60,7 +85,7 @@ window.SITE = {
     {
       id: "codveda",
       title: "ml-internship-codveda",
-      featured: true,
+      cats: ["ml"],
       desc: {
         en: "Two ML tasks from my internship at Codveda Technologies: a tuned Random Forest for customer churn and a neural network for MNIST.",
         hy: "Codveda Technologies-ում պրակտիկայի երկու ML առաջադրանք՝ Random Forest հաճախորդների արտահոսքի համար և նեյրոնային ցանց MNIST-ի համար։",
@@ -71,6 +96,7 @@ window.SITE = {
     {
       id: "mnist-scratch",
       title: "mnist-from-scratch",
+      cats: ["ml"],
       desc: {
         en: "A neural network for MNIST written with NumPy only, including manual backpropagation.",
         hy: "Նեյրոնային ցանց MNIST-ի համար՝ գրված միայն NumPy-ով, ձեռքով գրված backpropagation-ով։",
@@ -81,6 +107,7 @@ window.SITE = {
     {
       id: "happy-tails",
       title: "Happy Tails",
+      cats: ["mobile"],
       desc: {
         en: "Android app for helping stray dogs. Anyone can make a page for a dog with the place it usually stays and start Patreon campaigns for food, toys or treats.",
         hy: "Android հավելված թափառող շների համար։ Ցանկացածը կարող է էջ բացել շան համար՝ նշելով, թե որտեղ է նա սովորաբար լինում, և Patreon-ով հանգանակություն սկսել կերի, խաղալիքների կամ հյուրասիրության համար։",
@@ -91,12 +118,38 @@ window.SITE = {
     {
       id: "shooter",
       title: "2d-shooter",
+      cats: ["games"],
       desc: {
         en: "My first project: a 2D shooter game built at Yandex Programming School.",
         hy: "Իմ առաջին նախագիծը՝ 2D shooter խաղ, ստեղծված Յանդեքսի ծրագրավորման դպրոցում։",
       },
       tags: ["python", "game"],
       source: "https://github.com/AlenGevorgyan/First-Project",
+    },
+    {
+      id: "handmage",
+      title: "handmage",
+      featured: true,
+      cats: ["web", "cv", "games"],
+      desc: {
+        en: "A spellcasting sandbox you play with your bare hand and a webcam. Pinch, trace a shape, release: 9 spells, custom physics, mesh slicing and sounds made with WebAudio. Hand tracking runs in the browser.",
+        hy: "Կախարդանքների ավազարկղ, որը խաղում ես մերկ ձեռքով և վեբ-տեսախցիկով։ Սեղմիր մատներդ, գծիր ձև, բաց թող՝ 9 կախարդանք, սեփական ֆիզիկա, մոդելների կտրում և WebAudio-ով ստեղծված ձայներ։ Ձեռքի հետևումն աշխատում է բրաուզերում։",
+      },
+      tags: ["javascript", "three.js", "mediapipe"],
+      live: "https://alengevorgyan.github.io/handmage/",
+      source: "https://github.com/AlenGevorgyan/handmage",
+    },
+    {
+      id: "this-site",
+      title: "alengevorgyan.github.io",
+      cats: ["web"],
+      desc: {
+        en: "This site. Plain HTML, CSS and JS: a terminal you can type in, a rotating ASCII globe, and English and Armenian versions.",
+        hy: "Այս կայքը։ Մաքուր HTML, CSS և JS՝ տերմինալ, որտեղ կարող ես գրել, պտտվող ASCII գլոբուս, անգլերեն և հայերեն տարբերակներ։",
+      },
+      tags: ["javascript", "html", "css"],
+      live: "https://alengevorgyan.github.io/",
+      source: "https://github.com/AlenGevorgyan/AlenGevorgyan.github.io",
     },
   ],
 
