@@ -158,6 +158,9 @@ window.SITE = {
     { year: "2026", level: "WIN", text: {
       en: "IOAI 2026: selected for Armenia's team. Team finished 5th in the Team Challenge.",
       hy: "IOAI 2026՝ ընտրվել եմ Հայաստանի թիմում։ Թիմը 5-րդ տեղն է զբաղեցրել Team Challenge-ում։" } },
+    { year: "2026", level: "RUN", text: {
+      en: "Hack Club Haven: built the game Moonbounce in 48 hours with my team.",
+      hy: "Hack Club Haven՝ թիմով 48 ժամում ստեղծեցինք Moonbounce խաղը։" } },
     { year: "----", level: "WIN", text: {
       en: "Digicode, national programming competition: 2nd place.",
       hy: "Digicode ազգային ծրագրավորման մրցույթ՝ 2-րդ տեղ։" } },
@@ -190,6 +193,25 @@ window.SITE = {
   // Blog posts, newest first. "body" is a list of paragraphs.
   // TODO (Alen): replace this sample post with your own.
   posts: [
+    {
+      id: "hackclub-haven",
+      date: "2026-12-03",
+      title: { en: "Hack Club Haven: a game in 48 hours", hy: "Hack Club Haven՝ խաղ 48 ժամում" },
+      body: {
+        en: [
+          "I recently took part in Hack Club Haven, and it was pretty cool. It ran on November 14–15, and it was the first year it came to Armenia.",
+          "The task was to build a game in 48 hours around a theme. Our theme was “Bounce Back”: a game where you go back in time, or rely on your earlier tries, to reach a goal.",
+          "We didn't win, but it was a really good experience in game development, and I hope to take part in more hackathons like this.",
+          "You can play our game in the browser: https://gab0yan.itch.io/moonbounce",
+        ],
+        hy: [
+          "Վերջերս մասնակցեցի Hack Club Haven-ին, և դա իսկապես հետաքրքիր էր։ Այն անցկացվեց նոյեմբերի 14–15-ին, և առաջին տարին էր, որ այն եկավ Հայաստան։",
+          "Առաջադրանքն էր 48 ժամում ստեղծել խաղ տրված թեմայով։ Մեր թեման «Bounce Back»-ն էր՝ խաղ, որտեղ նպատակին հասնելու համար կարող ես վերադառնալ ժամանակի մեջ կամ հենվել քո նախորդ փորձերի վրա։",
+          "Մենք չհաղթեցինք, բայց դա շատ լավ փորձ էր խաղերի մշակման մեջ, և հուսով եմ՝ դեռ կմասնակցեմ նման հաքաթոնների։",
+          "Մեր խաղը կարող եք խաղալ բրաուզերում՝ https://gab0yan.itch.io/moonbounce",
+        ],
+      },
+    },
     {
       id: "hello-world",
       date: "2026-10-28",

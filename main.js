@@ -490,7 +490,7 @@
       $("#reader-file").textContent = `~/blog/${post.id}.md`;
       $("#reader-date").textContent = post.date;
       $("#reader-title").textContent = L(post.title);
-      $("#reader-body").replaceChildren(...L(post.body).map((p) => el("p", { text: p })));
+      $("#reader-body").replaceChildren(...L(post.body).map((p) => el("p", {}, ...linkify(p))));
       reader.hidden = false;
       document.body.style.overflow = "hidden";
     } else {
@@ -498,6 +498,17 @@
       document.body.style.overflow = "";
     }
   }
+  // Turn https:// links in post text into clickable links (text stays text, no HTML parsing).
+  function linkify(text) {
+    return text.split(/(https?:\/\/[^\s]+)/).map((part, i) => {
+      if (i % 2 === 0) return part;
+      const url = part.replace(/[.,;:!?)]+$/, "");
+      const rest = part.slice(url.length);
+      const a = el("a", { href: url, target: "_blank", rel: "noopener", text: url });
+      return rest ? [a, rest] : a;
+    }).flat().filter((x) => x !== "");
+  }
+
   window.addEventListener("hashchange", route);
   reader.addEventListener("click", (e) => { if (e.target === reader) location.hash = "#blog"; });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !reader.hidden) location.hash = "#blog"; });
