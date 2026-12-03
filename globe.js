@@ -60,7 +60,6 @@
     ch = Math.round(fs * 1.2);
     ctx.textBaseline = "middle";
     ctx.textAlign = "center";
-    if (reduce) draw();
   }
 
   // Buckets let us set fillStyle a handful of times per frame instead of per char.
@@ -130,8 +129,9 @@
     if (!document.hidden) {
       const dt = Math.min(64, now - (last || now));
       last = now;
-      rot += dt * 0.00012 * (1 + mouseX * 0.8);           // ~one turn per 50s
-      tiltShift += ((mouseX * -0.12) - tiltShift) * 0.03;
+      // ~one turn per 50s; no mouse effects for reduced motion
+      rot += dt * 0.00012 * (reduce ? 1 : 1 + mouseX * 0.8);
+      if (!reduce) tiltShift += ((mouseX * -0.12) - tiltShift) * 0.03;
       draw();
     }
     setTimeout(() => requestAnimationFrame(frame), 33);   // ~30 fps is plenty
@@ -148,11 +148,10 @@
   window.addEventListener("scroll", fade, { passive: true });
 
   // Let the terminal spin it: window.globe.spin()
-  window.globe = { spin() { let n = 0; const id = setInterval(() => { rot += 0.12; if (reduce) draw(); if (++n > 50) clearInterval(id); }, 16); } };
+  window.globe = { spin() { let n = 0; const id = setInterval(() => { rot += 0.12; if (++n > 50) clearInterval(id); }, 16); } };
 
   resize();
   fade();
-  if (reduce) draw();
-  else requestAnimationFrame(frame);
+  requestAnimationFrame(frame);
   document.fonts?.ready.then(resize);
 })();
